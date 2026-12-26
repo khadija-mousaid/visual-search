@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recherche visuelle</title>
+<style>
+  body { font-family: sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 16px; }
+  figure { display: inline-block; width: 180px; vertical-align: top; margin: 8px; }
+  img { width: 180px; height: 180px; object-fit: contain; }
+</style>
+</head>
+<body>
+<h1>Recherche visuelle de produits</h1>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+<p id="status"></p>
+<div id="preview"></div>
+<div id="results"></div>
+<script>
+const input = document.querySelector('#file');
+const status = document.querySelector('#status');
+const preview = document.querySelector('#preview');
+const results = document.querySelector('#results');
+
+function card(src, caption) {
+  const figure = document.createElement('figure');
+  const image = document.createElement('img');
+  const text = document.createElement('figcaption');
+  image.src = src;
+  text.textContent = caption;
+  figure.append(image, text);
+  return figure;
+}
+
+input.addEventListener('change', async () => {
+  const file = input.files[0];
+  if (!file) return;
+  preview.replaceChildren(card(URL.createObjectURL(file), 'Image envoyée'));
+  results.replaceChildren();
+  status.textContent = 'Recherche en cours…';
+
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    const response = await fetch('/api/visual-search', { method: 'POST', body: form });
+    const data = await response.json();
+    if (!response.ok) {
+      status.textContent = 'Erreur ' + response.status + ' : ' + (data.detail || data.error);
+      return;
+    }
+    status.textContent = data.length + ' produits similaires';
+    results.replaceChildren(...data.map(p =>
+      card(p.imageUrl, p.similarity.toFixed(3) + ' - ' + p.title)));
+  } catch (error) {
+    status.textContent = 'Le serveur ne répond pas.';
+  }
+});
+</script>
+</body>
+</html>
