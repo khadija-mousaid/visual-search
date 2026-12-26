@@ -20,7 +20,9 @@ def main():
     rows = []
     for external_id, vector in zip(index["external_ids"], index["vectors"]):
         product = catalog[str(external_id)]
-        rows.append((str(external_id), product["title"], product["image_path"], vector))
+        category = product.get("category", "Amazon_Fashion")
+        rows.append((str(external_id), product["title"], product["image_path"],
+                     vector, category))
 
     with connect() as connection:
         connection.execute(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -30,12 +32,13 @@ def main():
             cursor.executemany(
                 """
                 INSERT INTO product_embeddings
-                    (external_id, title, image_path, image_embedding)
-                VALUES (%s, %s, %s, %s)
+                    (external_id, title, image_path, image_embedding, category)
+                VALUES (%s, %s, %s, %s, %s)
                 ON CONFLICT (external_id) DO UPDATE SET
                     title = EXCLUDED.title,
                     image_path = EXCLUDED.image_path,
-                    image_embedding = EXCLUDED.image_embedding
+                    image_embedding = EXCLUDED.image_embedding,
+                    category = EXCLUDED.category
                 """,
                 rows,
             )

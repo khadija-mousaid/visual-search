@@ -7,3 +7,5 @@ CREATE TABLE IF NOT EXISTS product_embeddings (
     image_path      TEXT NOT NULL,
     image_embedding vector(512) NOT NULL
 );
+
+ALTER TABLE product_embeddings ADD COLUMN IF NOT EXISTS category TEXT;

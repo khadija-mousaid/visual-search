@@ -16,7 +16,7 @@ SEED = 42  # Same queries at every run
 SCRIPT = """
 const boxes = [...document.querySelectorAll('input')];
 const queries = [...document.querySelectorAll('section')];
-const KEY = 'visual-search-evaluation';
+const KEY = 'visual-search-evaluation-multi';
 
 function update() {
   let first = 0, total = 0;
