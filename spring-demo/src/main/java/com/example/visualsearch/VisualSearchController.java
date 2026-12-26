@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,10 +25,17 @@ public class VisualSearchController {
         this.productRepository = productRepository;
     }
 
+    @GetMapping("/api/categories")
+    public List<String> categories() {
+        return productRepository.findCategories();
+    }
+
     @PostMapping("/api/visual-search")
-    public List<SimilarProduct> search(@RequestParam("file") MultipartFile file) throws IOException {
+    public List<SimilarProduct> search(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(name = "category", defaultValue = "") String category) throws IOException {
         float[] embedding = embeddingClient.embed(file);
-        return productRepository.findSimilar(embedding, 5);
+        return productRepository.findSimilar(embedding, category, 5);
     }
 
     /** Keep the status of the AI service (400, 413, 415). */
