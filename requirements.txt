@@ -5,3 +5,7 @@ truststore==0.10.5
 pgvector==0.5.1
 psycopg==3.3.11
 psycopg-binary==3.3.11
+fastapi==0.168.5
+httpx==0.29.0
+python-multipart==0.0.37
+uvicorn==0.58.0
