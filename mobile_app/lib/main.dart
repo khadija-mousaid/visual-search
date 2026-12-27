@@ -16,8 +16,12 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const MaterialApp(title: 'Recherche visuelle', home: SearchPage());
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Recherche visuelle',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(colorSchemeSeed: const Color(0xFF0F6E66)),
+        home: const SearchPage(),
+      );
 }
 
 class SearchPage extends StatefulWidget {
@@ -108,6 +112,15 @@ class _SearchPageState extends State<SearchPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (_preview != null)
+            Image.memory(_preview!, height: 220)
+          else
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Text('Choisissez une photo pour trouver des produits proches.',
+                  textAlign: TextAlign.center),
+            ),
+          const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: _pickImage,
             icon: const Icon(Icons.image_search),
@@ -128,22 +141,48 @@ class _SearchPageState extends State<SearchPage> {
               _search();
             },
           ),
-          if (_preview != null) Image.memory(_preview!, height: 200),
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null)
             Text(_error!, style: const TextStyle(color: Colors.red)),
-          for (final product in _results)
-            Card(
-              child: ListTile(
-                leading: Image.network('$apiUrl${product['imageUrl']}',
-                    width: 64, height: 64, fit: BoxFit.contain),
-                title: Text(product['title']),
-                subtitle: Text(
-                    '${(product['category'] as String).replaceAll('_', ' ')}'
-                    ' - ${(product['similarity'] as num).toStringAsFixed(3)}'),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 240,
+                mainAxisExtent: 280,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8),
+            itemCount: _results.length,
+            itemBuilder: (context, index) => _productCard(_results[index]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _productCard(dynamic product) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Center(
+                child: Image.network('$apiUrl${product['imageUrl']}',
+                    fit: BoxFit.contain),
               ),
             ),
-        ],
+            const SizedBox(height: 8),
+            Text(product['title'],
+                maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text((product['category'] as String).replaceAll('_', ' '),
+                maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+                'Similarité ${(product['similarity'] as num).toStringAsFixed(3)}',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+          ],
+        ),
       ),
     );
   }
