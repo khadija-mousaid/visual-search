@@ -1,15 +1,20 @@
 # Recherche visuelle de produits
 
 Module « recherche visuelle » (membre 3) du projet de recommandation multimodale.
+L'utilisateur envoie une image et obtient des produits visuellement similaires.
 
 ## Architecture
 
-Page web → Spring Boot (8080) → FastAPI (8000, CLIP ViT-B/32) → embedding (512)
-Spring Boot → PostgreSQL + pgvector (5433) → produits similaires
+- Angular (4200) ou Flutter (5000) → Spring Boot (8080)
+- Spring Boot → FastAPI (8000, CLIP ViT-B/32) : embedding de 512 valeurs
+- Spring Boot → PostgreSQL + pgvector (5433) : produits similaires
+
+Catalogue : 3 998 produits de 11 catégories Amazon Reviews 2023.
 
 ## Prérequis
 
-Python 3.14, Docker Desktop, JDK 17 ou plus, IntelliJ IDEA.
+Python 3.14, Docker Desktop, JDK 17 ou plus, IntelliJ IDEA, Node.js,
+Angular CLI, Flutter.
 
 ## Installation et préparation des données
 
@@ -19,6 +24,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 docker compose up -d
 python -m scripts.fetch_metadata
+python -m scripts.fetch_categories
 python -m scripts.download_images
 python -m scripts.generate_embeddings
 python -m scripts.load_database
@@ -26,19 +32,21 @@ python -m scripts.load_database
 
 ## Lancement
 
-1. `python -m uvicorn ai_service.main:app --port 8000`
-2. Ouvrir `spring-demo/pom.xml` dans IntelliJ et lancer `VisualSearchApplication`.
-3. Ouvrir http://localhost:8080
+1. API IA : `python -m uvicorn ai_service.main:app --port 8000`
+2. Spring Boot : ouvrir `spring-demo/pom.xml` dans IntelliJ et lancer
+   `VisualSearchApplication`.
+3. Angular, dans `web-angular` : `npm install`, puis
+   `ng serve --proxy-config proxy.conf.json`
+4. Flutter, dans `mobile_app` : `flutter run -d chrome --web-port=5000`
 
 ## Tests et évaluation
 
-```powershell
-python -m unittest discover tests -v
-python -m scripts.build_evaluation
-```
+- Python : `python -m unittest discover tests -v`
+- Angular : `ng test`
+- Flutter : `flutter test`
+- Évaluation : `python -m scripts.build_evaluation`
 
-Les résultats et leurs limites sont dans `docs/evaluation.md`.
-Le contrat de l'API est dans `docs/api_contract.md`.
+Résultats et limites : `docs/evaluation.md`. API : `docs/api_contract.md`.
 
 ## Intégration dans le projet de l'équipe
 
