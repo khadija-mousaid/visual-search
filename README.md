@@ -54,3 +54,9 @@ Résultats et limites : `docs/evaluation.md`. API : `docs/api_contract.md`.
 - Garder `image_embedding` séparé de l'embedding fusionné.
 - Indexer le catalogue commun avec le même modèle et le même prétraitement.
 - Le mot de passe de `docker-compose.yml` sert uniquement au développement local.
+
+## Recherche textuelle (membre 4)
+
+Après `load_database`, lancer `python -m scripts.index_texts`.
+Routes Spring Boot : `GET /api/recherche?q=...&k=5` et `GET /api/comparer?id1=...&id2=...`.
+La recherche porte sur les titres des produits, avec un modèle CLIP multilingue.

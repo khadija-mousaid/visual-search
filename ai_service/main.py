@@ -5,8 +5,10 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from ai_service.clip_model import EMBEDDING_DIM, MODEL_NAME, encode_images
 from ai_service.database import connect, search_similar
 from ai_service.image_processor import MAX_BYTES, InvalidImageError, load_image
+from ai_service.text_routes import router as text_router
 
 app = FastAPI(title="Visual Search Service", version="1.0.0")
+app.include_router(text_router)
 
 
 def embed_upload(file: UploadFile):

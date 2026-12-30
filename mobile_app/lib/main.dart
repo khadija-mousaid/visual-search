@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
+import 'recherche_page.dart';
+
 // Spring Boot only, never FastAPI. On an Android emulator, use
 // --dart-define=API_URL=http://10.0.2.2:8080
 const apiUrl = String.fromEnvironment('API_URL',
@@ -20,7 +22,7 @@ class MyApp extends StatelessWidget {
         title: 'Recherche visuelle',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(colorSchemeSeed: const Color(0xFF0F6E66)),
-        home: const SearchPage(),
+        home: const HomePage(),
       );
 }
 
@@ -186,4 +188,29 @@ class _SearchPageState extends State<SearchPage> {
       ),
     );
   }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: IndexedStack(
+            index: _tab, children: const [SearchPage(), RecherchePage()]),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (index) => setState(() => _tab = index),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.image_search), label: 'Image'),
+            NavigationDestination(icon: Icon(Icons.search), label: 'Texte'),
+          ],
+        ),
+      );
 }
