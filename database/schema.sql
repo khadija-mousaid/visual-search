@@ -9,3 +9,5 @@ CREATE TABLE IF NOT EXISTS product_embeddings (
 );
 
 ALTER TABLE product_embeddings ADD COLUMN IF NOT EXISTS category TEXT;
+
+ALTER TABLE product_embeddings ADD COLUMN IF NOT EXISTS text_embedding vector(512);
